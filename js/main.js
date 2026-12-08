@@ -1,5 +1,6 @@
 import { getData } from './api.js';
 import { renderMiniature } from './miniature-rendering.js';
+import { initFilters } from './filter.js';
 import './upload-form.js';
 import './effects.js';
 
@@ -20,6 +21,7 @@ const init = async () => {
     const picturesContainer = document.querySelector('.pictures');
 
     renderMiniature(photos, picturesContainer);
+    initFilters(photos);
   } catch (error) {
     console.error('Не удалось загрузить фотографии:', error);
     showDataError();
