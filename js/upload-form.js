@@ -9,6 +9,9 @@ const uploadCancel = document.querySelector('.img-upload__cancel');
 const form = document.querySelector('.img-upload__form');
 const body = document.body;
 const submitButton = form.querySelector('.img-upload__submit');
+const imgPreview = document.querySelector('.img-upload__preview img');
+
+let lastObjectUrl = null;
 
 function onEscKeyDown(evt) {
   if (evt.key === 'Escape') {
@@ -29,9 +32,32 @@ const closeUploadForm = () => {
   resetEffects();
   uploadInput.value = '';
   document.removeEventListener('keydown', onEscKeyDown);
+
+  if (lastObjectUrl) {
+    URL.revokeObjectURL(lastObjectUrl);
+    lastObjectUrl = null;
+  }
 };
 
 uploadInput.addEventListener('change', () => {
+  const file = uploadInput.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  // предыдущая ссылка больше не нужна — отзываем её,
+  // чтобы браузер освободил память
+  if (lastObjectUrl) {
+    URL.revokeObjectURL(lastObjectUrl);
+  }
+
+  lastObjectUrl = URL.createObjectURL(file);
+  imgPreview.src = lastObjectUrl;
+
+  resetScale();
+  resetEffects();
+
   uploadOverlay.classList.remove('hidden');
   body.classList.add('modal-open');
   document.addEventListener('keydown', onEscKeyDown);
@@ -64,7 +90,6 @@ form.addEventListener('submit', async (evt) => {
     await sendData(formData);
     closeUploadForm();
     showSuccess();
-
   } catch (error) {
     showError();
   } finally {
